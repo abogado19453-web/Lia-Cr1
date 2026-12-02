@@ -64,6 +64,27 @@
     return notary;
   }
 
+  /** Trato y cargo concordados con el género registrado. */
+  function tratamiento(notary) {
+    const femenino = (notary && notary.genero) === 'f';
+    return {
+      suscrito: femenino ? 'La suscrita' : 'El suscrito',
+      cargo: femenino ? 'Notaria Pública' : 'Notario Público',
+      portador: femenino ? 'portadora' : 'portador'
+    };
+  }
+
+  /**
+   * Un documento de identidad dentro del protocolo va en letras. Si el dato
+   * no son dígitos (un marcador entre corchetes, por ejemplo), se deja como
+   * está para que se vea pendiente.
+   */
+  function documentoEnLetras(valor, marcador) {
+    const texto = String(valor || '').trim();
+    if (!texto) return marcador;
+    try { return PF.digitsWords(texto); } catch (e) { return texto; }
+  }
+
   /** Razón de apertura del tomo. `opts`: {date, time, folios, tomo}. */
   function razonApertura(book, notary, opts) {
     requireNotary(notary);
@@ -71,14 +92,15 @@
     const tomo = Number(o.tomo || book.tomo || 1);
     const folios = Number(o.folios || book.totalFolios || 100);
     const lugar = String(notary.place || '[Insertar Lugar]').trim();
-    const carne = String(notary.carne || '[Insertar Número de Carné]').trim();
-    const cedula = String(notary.cedula || '[Insertar Cédula de Identidad]').trim();
+    const carne = documentoEnLetras(notary.carne, '[Insertar Número de Carné]');
+    const cedula = documentoEnLetras(notary.cedula, '[Insertar Cédula de Identidad]');
     const fecha = PF.dateWords(o.date || isoToday());
     const hora = PF.hourWords(o.time || '08:00');
+    const trato = tratamiento(notary);
 
-    return 'RAZÓN DE APERTURA. El suscrito ' + notary.name.trim().toUpperCase() +
-      ', Notario Público con oficina abierta en ' + lugar +
-      ', portador de la cédula de identidad número ' + cedula +
+    return 'RAZÓN DE APERTURA. ' + trato.suscrito + ' ' + notary.name.trim().toUpperCase() +
+      ', ' + trato.cargo + ' con oficina abierta en ' + lugar +
+      ', ' + trato.portador + ' de la cédula de identidad número ' + cedula +
       ', carné número ' + carne +
       ', procede a abrir el tomo ' + PF.ordinalWords(tomo, 'm') +
       ' de su protocolo, el cual consta de ' + PF.numberWords(folios) +
@@ -102,9 +124,10 @@
     const folio = Number.isInteger(o.ultimoFolio) && o.ultimoFolio > 0
       ? 'El último folio utilizado es el número ' + PF.numberWords(o.ultimoFolio) + '. '
       : '';
+    const trato = tratamiento(notary);
 
-    return 'RAZÓN DE CIERRE. El suscrito ' + notary.name.trim().toUpperCase() +
-      ', Notario Público, cierra el tomo ' + PF.ordinalWords(tomo, 'm') +
+    return 'RAZÓN DE CIERRE. ' + trato.suscrito + ' ' + notary.name.trim().toUpperCase() +
+      ', ' + trato.cargo + ', cierra el tomo ' + PF.ordinalWords(tomo, 'm') +
       ' de su protocolo ' + motivo + '. ' + ultima + folio +
       'Se consigna esta razón en ' + lugar + ', a ' + hora + ' del ' + fecha +
       ', para los efectos del informe y entrega que corresponden ante la Dirección Nacional de Notariado.';
@@ -291,8 +314,8 @@
       Hora: doc.hour ? PF.hourWords(doc.hour) : '',
       FechaHora: doc.hour ? PF.dateTimeWords(doc.date, doc.hour) : '',
       Notario: (notary.name || '').trim(),
-      Carne: (notary.carne || '').trim(),
-      Cedula: (notary.cedula || '').trim(),
+      Carne: documentoEnLetras(notary.carne, ''),
+      Cedula: documentoEnLetras(notary.cedula, ''),
       Lugar: (notary.place || '').trim(),
       Oficina: (notary.office || '').trim(),
       Otorgantes: doc.parties || '',
@@ -311,7 +334,7 @@
   }
 
   const api = {
-    sideWord, marks, razonEntrelineados,
+    sideWord, tratamiento, documentoEnLetras, marks, razonEntrelineados,
     razonApertura, razonCierre, razonTestimonio,
     folioMap, suggestStart, compare,
     INDEX_HEADERS, indexRows,

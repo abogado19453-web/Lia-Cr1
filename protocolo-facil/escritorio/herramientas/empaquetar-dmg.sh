@@ -5,17 +5,17 @@
 # La imagen se construye en formato ISO 9660 con extensiones Rock Ridge, que
 # conservan permisos de ejecución y enlaces simbólicos. macOS monta este
 # formato igual que un .dmg propio (es el mismo que hdiutil llama UDTO).
-# No se usa HFS+ porque escribir una imagen HFS+ exige montarla, y este
-# equipo de construcción no tiene ese sistema de archivos.
+# No se usa HFS+ porque escribir una imagen HFS+ exige montarla, y el equipo
+# de construcción no tiene ese sistema de archivos.
 #
 # La aplicación debe venir YA FIRMADA ad-hoc: este guion no firma.
 #
-#   bash herramientas/empaquetar-dmg.sh ../dist-app 0.4.0
+#   bash herramientas/empaquetar-dmg.sh ../dist-app 0.4.1
 
 set -euo pipefail
 
 DIST="${1:-../dist-app}"
-VERSION="${2:-0.4.0}"
+VERSION="${2:-0.4.1}"
 AQUI="$(cd "$(dirname "$0")/.." && pwd)"
 APP="Protocolo Facil.app"
 

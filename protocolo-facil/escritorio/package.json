@@ -1,7 +1,7 @@
 {
   "name": "protocolo-facil",
   "productName": "Protocolo Fácil",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Redacción, distribución e impresión de escrituras sobre papel de protocolo costarricense",
   "author": "Protocolo Fácil",
   "license": "UNLICENSED",
@@ -40,14 +40,15 @@
     "win": {
       "target": [
         {
-          "target": "nsis",
+          "target": "zip",
           "arch": [
             "x64"
           ]
         }
       ],
       "icon": "build/icon.ico",
-      "legalTrademarks": ""
+      "legalTrademarks": "",
+      "signAndEditExecutable": false
     },
     "nsis": {
       "oneClick": false,
@@ -92,9 +93,5 @@
       "es",
       "en"
     ]
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/abogado19453-web/Lia-Cr1"
   }
 }

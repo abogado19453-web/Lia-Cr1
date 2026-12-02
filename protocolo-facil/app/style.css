@@ -1,5 +1,5 @@
-/* Protocolo Fácil 0.3 — hoja de estilo única.
-   Pensada para Safari en Mac, con tipografía grande y alto contraste. */
+/* Protocolo Fácil — hoja de estilo única.
+   Tipografía grande y alto contraste, para trabajo sostenido. */
 
 :root {
   --bg: #f4f1ea;
@@ -192,8 +192,9 @@ label input, label select, label textarea { margin-top: 4px; }
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 14px; display: grid; gap: 10px; position: sticky; top: 76px;
 }
-.bookButtons { display: flex; gap: 8px; }
-.bookButtons button { flex: 1; padding: 7px 8px; font-size: .85rem; }
+.bookButtons { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Con tres botones en una barra angosta, dos por fila y el tercero debajo. */
+.bookButtons button { flex: 1 1 calc(50% - 4px); padding: 7px 8px; font-size: .85rem; }
 .listHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .listHead button { padding: 6px 12px; font-size: .85rem; }
 .docList { display: grid; gap: 6px; max-height: 52vh; overflow: auto; }

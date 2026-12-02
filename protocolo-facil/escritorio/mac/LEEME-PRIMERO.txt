@@ -11,15 +11,22 @@ PASOS — SI ABRISTE UN .DMG
    xattr -dr com.apple.quarantine "/Applications/Protocolo Facil.app"
 
 
-PASOS — SI DESCOMPRIMISTE UN .ZIP
+PASOS — SI DESCOMPRIMISTE UN .ZIP O UN .TAR.GZ
 
-1. Descomprimí este ZIP completo (doble clic en Finder).
+1. Descomprimí el archivo completo.
 2. Doble clic en «Instalar en Mac.command». Copia la aplicación a
    Aplicaciones y le quita la marca de cuarentena por vos.
 3. Si macOS dice que no se puede abrir porque proviene de un
    desarrollador no identificado: clic secundario sobre el archivo →
    Abrir → Abrir. Eso autoriza ese archivo concreto, sin tocar la
    configuración de seguridad del equipo.
+
+Si la Utilidad de Archivo falla al descomprimir, usá la Terminal:
+
+   cd ~/Downloads
+   tar -xzf ProtocoloFacil-*-mac-x64.tar.gz
+   xattr -dr com.apple.quarantine "Protocolo Facil.app"
+   mv "Protocolo Facil.app" /Applications/
 
 
 POR QUÉ APARECE ESA ADVERTENCIA
@@ -39,8 +46,7 @@ DÓNDE QUEDAN TUS DATOS
         respaldos/          copias fechadas, nunca sobrescritas
 
 Son archivos de verdad en tu disco. Reinstalar o actualizar la
-aplicación no los toca. Podés incluir esa carpeta en Time Machine o
-copiarla a donde guardes tus respaldos.
+aplicación no los toca. Podés incluir esa carpeta en Time Machine.
 
 Desde el menú Archivo → «Abrir la carpeta de datos» llegás ahí
 directamente.

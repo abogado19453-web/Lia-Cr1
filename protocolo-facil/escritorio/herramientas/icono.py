@@ -8,7 +8,6 @@ y el filo del folio. Sin texto, para que se lea bien a 16 píxeles.
 """
 import struct
 import sys
-import zlib
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -56,6 +55,13 @@ def dibujar(lado: int) -> Image.Image:
     return img.resize((lado, lado), Image.LANCZOS)
 
 
+def png_bytes(img: Image.Image) -> bytes:
+    from io import BytesIO
+    buf = BytesIO()
+    img.save(buf, format="PNG", optimize=True)
+    return buf.getvalue()
+
+
 def escribir_icns(destino: Path, tamanos) -> None:
     """ICNS con cargas PNG; los tipos usados los admite macOS 10.7 en adelante."""
     tipos = {16: b"icp4", 32: b"icp5", 64: b"icp6", 128: b"ic07",
@@ -70,19 +76,11 @@ def escribir_icns(destino: Path, tamanos) -> None:
     destino.write_bytes(b"icns" + struct.pack(">I", len(bloques) + 8) + bloques)
 
 
-def png_bytes(img: Image.Image) -> bytes:
-    from io import BytesIO
-    buf = BytesIO()
-    img.save(buf, format="PNG", optimize=True)
-    return buf.getvalue()
-
-
 def main() -> None:
     salida = Path(sys.argv[1] if len(sys.argv) > 1 else "build")
     salida.mkdir(parents=True, exist_ok=True)
 
     dibujar(1024).save(salida / "icon.png")
-    dibujar(512).save(salida / "icono-512.png")
 
     tamanos_ico = [16, 24, 32, 48, 64, 128, 256]
     dibujar(256).save(salida / "icon.ico", format="ICO",
@@ -93,9 +91,6 @@ def main() -> None:
     for nombre in ("icon.png", "icon.ico", "icon.icns"):
         ruta = salida / nombre
         print(f"   {ruta} ({ruta.stat().st_size // 1024} KB)")
-
-    # zlib se importa para que el fallo sea temprano si falta.
-    assert zlib is not None
 
 
 if __name__ == "__main__":

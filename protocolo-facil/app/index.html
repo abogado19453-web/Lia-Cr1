@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Protocolo Fácil 0.3</title>
+<title>Protocolo Fácil</title>
 <link rel="stylesheet" href="style.css">
 <style id="paperSize">@page { size: 216mm 330mm; margin: 0; }</style>
 </head>
@@ -19,7 +19,7 @@
       <span class="brandMark">PF</span>
       <div>
         <strong>Protocolo Fácil</strong>
-        <small>Edición 0.3</small>
+        <small id="appVersion">Edición</small>
       </div>
     </div>
 
@@ -103,6 +103,7 @@
           <div class="bookButtons">
             <button id="newBook" class="ghost">Nuevo libro</button>
             <button id="editBook" class="ghost">Editar libro</button>
+            <button id="deleteBook" class="danger">Eliminar libro</button>
           </div>
           <input id="search" type="search" placeholder="Buscar por número, acto u otorgantes">
           <div class="listHead">
@@ -326,6 +327,12 @@
         <h2>Datos del notario</h2>
         <div class="grid three">
           <label>Nombre completo<input id="notary" type="text" maxlength="200"></label>
+          <label>Trato en las razones
+            <select id="notaryGender">
+              <option value="m">El suscrito · Notario Público</option>
+              <option value="f">La suscrita · Notaria Pública</option>
+            </select>
+          </label>
           <label>Cédula de identidad<input id="notaryCedula" type="text" maxlength="40"></label>
           <label>Carné<input id="notaryCarne" type="text" maxlength="40"></label>
           <label>Lugar (ciudad)<input id="place" type="text" maxlength="120"></label>

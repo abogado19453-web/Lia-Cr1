@@ -141,6 +141,24 @@ test('amountWords rechaza entradas sin dígitos', () => {
   assert.throws(() => PF.amountWords('abc', 'CRC'), /Importe inválido/);
 });
 
+test('digitsWords escribe cédulas y carnés en letras', () => {
+  assert.strictEqual(PF.digitsWords('1-0234-0567'),
+    'uno-cero doscientos treinta y cuatro-cero quinientos sesenta y siete');
+  assert.strictEqual(PF.digitsWords('12345'), 'doce mil trescientos cuarenta y cinco');
+  assert.strictEqual(PF.digitsWords('3-0456-0789'),
+    'tres-cero cuatrocientos cincuenta y seis-cero setecientos ochenta y nueve');
+  assert.strictEqual(PF.digitsWords('00'), 'cero cero');
+});
+
+test('digitsWords rechaza lo que no son dígitos', () => {
+  assert.throws(() => PF.digitsWords('1-A234'), /sólo dígitos/);
+  assert.throws(() => PF.digitsWords(''), /documento/);
+});
+
+test('la versión de la aplicación está declarada', () => {
+  assert.match(PF.APP_VERSION, /^\d+\.\d+\.\d+$/);
+});
+
 test('dateWords y hourWords siguen el uso notarial', () => {
   assert.strictEqual(PF.dateWords('2026-03-05'), 'cinco de marzo de dos mil veintiséis');
   assert.strictEqual(PF.hourWords('09:00'), 'las nueve horas');

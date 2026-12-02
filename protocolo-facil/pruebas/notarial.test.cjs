@@ -16,7 +16,7 @@ const layout = doc => PF.paginate(doc.text, PF.defaults,
 
 const notary = {
   name: 'Juana Pérez Rojas', cedula: '1-0234-0567', carne: '12345',
-  place: 'San José', office: 'Avenida Central'
+  place: 'San José', office: 'Avenida Central', genero: 'm'
 };
 const book = { id: 'b1', name: 'Tomo primero', tomo: 1, totalFolios: 100 };
 
@@ -54,6 +54,37 @@ test('razonApertura cita tomo, folios y datos del notario', () => {
   assert.ok(razon.includes('tomo primero'));
   assert.ok(razon.includes('cien folios'));
   assert.ok(razon.includes('cinco de enero de dos mil veintiséis'));
+});
+
+test('las razones concuerdan con el género de la notaria', () => {
+  const notaria = Object.assign({}, notary, { genero: 'f' });
+  const razon = PFN.razonApertura(book, notaria, { date: '2026-01-05' });
+  assert.ok(razon.includes('La suscrita'), 'debe decir La suscrita');
+  assert.ok(razon.includes('Notaria Pública'), 'debe decir Notaria Pública');
+  assert.ok(razon.includes('portadora'), 'debe concordar portadora');
+  assert.ok(!razon.includes('El suscrito'));
+  const cierre = PFN.razonCierre(book, notaria, { date: '2026-12-20' });
+  assert.ok(cierre.includes('La suscrita') && cierre.includes('Notaria Pública'));
+});
+
+test('las razones usan el masculino cuando corresponde', () => {
+  const razon = PFN.razonApertura(book, Object.assign({}, notary, { genero: 'm' }), {});
+  assert.ok(razon.includes('El suscrito') && razon.includes('Notario Público'));
+  assert.ok(razon.includes('portador de la cédula'));
+});
+
+test('la cédula y el carné van en letras dentro de la razón', () => {
+  const razon = PFN.razonApertura(book, notary, { date: '2026-01-05' });
+  assert.ok(razon.includes('uno-cero doscientos treinta y cuatro-cero quinientos sesenta y siete'),
+    'la cédula debe ir en letras');
+  assert.ok(razon.includes('doce mil trescientos cuarenta y cinco'),
+    'el carné debe ir en letras');
+  assert.ok(!/\d/.test(razon), 'no debe quedar ningún dígito en la razón');
+});
+
+test('un documento sin dígitos se deja visible para corregirlo', () => {
+  assert.strictEqual(PFN.documentoEnLetras('', '[Insertar Cédula]'), '[Insertar Cédula]');
+  assert.strictEqual(PFN.documentoEnLetras('[pendiente]', '[x]'), '[pendiente]');
 });
 
 test('razonApertura exige el nombre del notario', () => {

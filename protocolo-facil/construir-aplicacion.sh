@@ -10,6 +10,7 @@
 #   ProtocoloFacil-<version>-mac-arm64.dmg             Mac con Apple Silicon
 #   ProtocoloFacil-<version>-mac-x64.dmg               Mac con procesador Intel
 #   ProtocoloFacil-<version>-mac-<arq>-instalador.zip  lo mismo, más liviano
+#   ProtocoloFacil-<version>-mac-<arq>.tar.gz          vía alterna si el ZIP falla
 #
 # Requisitos para construir (no para usar la aplicación):
 #   Node y npm                      siempre
@@ -55,8 +56,8 @@ if [ ! -f "$APP/build/icon.ico" ] || [ ! -f "$APP/build/icon.icns" ]; then
 fi
 
 construir_windows() {
-  if ! command -v wine >/dev/null 2>&1 && [ "$(uname)" != "MINGW64_NT" ]; then
-    echo "   omitido Windows: falta wine (en Windows o macOS con wine no hace falta)"
+  if ! command -v wine >/dev/null 2>&1; then
+    echo "   omitido Windows: falta wine"
     return 0
   fi
   echo "==> Instalador de Windows"
@@ -66,12 +67,12 @@ construir_windows() {
 construir_mac() {
   echo "==> Paquetes de macOS"
   ( cd "$APP" && npx electron-builder --mac --x64 --arm64 --publish never )
-  if command -v rcodesign >/dev/null 2>&1 || command -v codesign >/dev/null 2>&1; then
+  if command -v rcodesign >/dev/null 2>&1; then
     bash "$APP/herramientas/empaquetar-mac.sh" dist-app "$VERSION"
     if command -v xorriso >/dev/null 2>&1; then
       bash "$APP/herramientas/empaquetar-dmg.sh" dist-app "$VERSION"
     else
-      echo "   sin xorriso: no se arman los .dmg, queda sólo el ZIP"
+      echo "   sin xorriso: no se arman los .dmg, quedan el ZIP y el tar.gz"
     fi
   else
     echo "   sin rcodesign: los paquetes quedan SIN FIRMA y no abrirán en Apple Silicon"
@@ -87,7 +88,7 @@ esac
 
 echo
 echo "Entregables en dist-app/:"
-ls -lh dist-app/*.exe dist-app/*.dmg dist-app/*instalador.zip 2>/dev/null | sed 's/^/   /' || true
+ls -lh dist-app/*.exe dist-app/*.dmg dist-app/*instalador.zip dist-app/*.tar.gz 2>/dev/null | sed 's/^/   /' || true
 echo
 echo "Ninguno lleva firma Developer ID de Apple ni certificado de Windows:"
 echo "SmartScreen y Gatekeeper van a advertir en la primera apertura."

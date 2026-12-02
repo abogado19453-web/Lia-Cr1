@@ -1,13 +1,12 @@
 /*
  * Protocolo Fácil — capa de persistencia.
  *
- * Guarda el conjunto de datos en el almacenamiento local del navegador y
- * mantiene un anillo de instantáneas para deshacer un cambio desafortunado
- * sin depender de un respaldo externo.
+ * En la aplicación de escritorio los datos son archivos reales del disco; en
+ * el navegador, el almacenamiento local. El puente nativo expone la misma
+ * forma que localStorage, así que basta con cambiar el almacén.
  *
- * Límite conocido: el almacenamiento local NO equivale a archivos en disco.
- * El respaldo JSON sigue siendo el único resguardo que sobrevive al borrado
- * de datos del navegador.
+ * Mantiene además un anillo de instantáneas para deshacer un cambio
+ * desafortunado sin depender de un respaldo externo.
  */
 (function (root) {
   'use strict';

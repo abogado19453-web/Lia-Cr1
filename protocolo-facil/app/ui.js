@@ -2,8 +2,7 @@
  * Protocolo Fácil — controlador de interfaz.
  *
  * Un solo módulo: lee el estado del almacén, dibuja las pantallas y aplica
- * los cambios. No se parchean funciones de otros archivos (ese fue el punto
- * débil de la edición 0.2).
+ * los cambios. No se parchean funciones de otros archivos.
  */
 (function () {
   'use strict';
@@ -403,7 +402,7 @@
       btn.className = 'ghost';
       btn.textContent = 'Volver a este punto';
       btn.onclick = guard(() => {
-        if (!confirm('¿Reemplazar los datos actuales por esta instantánea? Se descargará antes una copia del estado presente.')) return;
+        if (!confirm('¿Reemplazar los datos actuales por esta instantánea? Se guardará antes una copia del estado presente.')) return;
         const recovered = store.restoreSnapshot(snap.index);
         backup();
         state = recovered;
@@ -477,6 +476,48 @@
 
   $('newBook').onclick = guard(() => openBookModal(false));
   $('editBook').onclick = guard(() => openBookModal(true));
+
+  /**
+   * Elimina un libro con todas sus escrituras. Es la operación más
+   * destructiva del programa, así que dice exactamente cuánto se lleva,
+   * pide confirmación y deja instantánea y respaldo antes de tocar nada.
+   * No se admite borrar el último libro: dejaría la aplicación sin dónde
+   * trabajar, y para corregir un nombre está Editar libro.
+   */
+  $('deleteBook').onclick = guard(() => {
+    flush();
+    const book = currentBook();
+    if (!book) throw Error('Seleccioná un libro.');
+    if (state.books.length === 1) {
+      throw Error('Es el único libro: no se puede eliminar. Si querés corregir su nombre, ' +
+        'su tomo o sus folios, usá Editar libro.');
+    }
+
+    const docs = state.docs.filter(d => d.bookId === book.id);
+    const conTexto = docs.filter(d => d.text.trim()).length;
+    const detalle = docs.length
+      ? 'Se eliminarán también sus ' + docs.length + ' escrituras' +
+        (conTexto ? ', de las cuales ' + conTexto + ' tienen texto redactado' : '') + '.'
+      : 'El libro no tiene escrituras.';
+
+    if (!confirm('¿Eliminar el libro «' + book.name + '»?\n\n' + detalle +
+        '\n\nEsta acción no se deshace desde el libro, pero queda una copia ' +
+        'recuperable en Inicio y un respaldo con fecha.')) return;
+
+    guardChange('Antes de eliminar el libro ' + book.name);
+    state.books = state.books.filter(b => b.id !== book.id);
+    state.docs = state.docs.filter(d => d.bookId !== book.id);
+    selectedBook = state.books[0] ? state.books[0].id : null;
+    selectedDoc = (state.docs.find(d => d.bookId === selectedBook) || {}).id || null;
+    persist();
+    renderBooks();
+    renderDoc();
+    renderList();
+    message('Libro «' + book.name + '» eliminado' +
+      (docs.length ? ' junto con sus ' + docs.length + ' escrituras' : '') +
+      '. Podés recuperarlo desde Inicio → Copias de seguridad.');
+  });
+
   $('closeBookModal').onclick = () => closeModal('bookModal');
 
   $('bookModalForm').onsubmit = guard(e => {
@@ -513,7 +554,6 @@
     doc.folio = suggestion.folio;
     doc.side = suggestion.side;
     doc.line = suggestion.line;
-    if (state.notary.name) doc.title = 'Nueva escritura';
     state.docs.push(doc);
     selectedDoc = doc.id;
     persist();
@@ -567,7 +607,7 @@
   $('backup').onclick = guard(() => {
     flush();
     backup();
-    message('Respaldo JSON preparado. Conservá una copia fuera de la aplicación.');
+    message('Respaldo preparado. Conservá una copia fuera de la aplicación.');
   });
 
   $('restore').onclick = guard(() => {
@@ -863,7 +903,8 @@
     const last = pages[pages.length - 1];
     const summary = document.createElement('p');
     summary.className = 'ok';
-    summary.textContent = pages.length + ' caras · desde folio ' + doc.folio + ' ' +
+    summary.textContent = pages.length + (pages.length === 1 ? ' cara' : ' caras') +
+      ' · desde folio ' + doc.folio + ' ' +
       sideWord(doc.side) + ', renglón ' + doc.line + ', hasta folio ' + last.folio + ' ' +
       sideWord(last.side) + ', renglón ' + (last.start + last.lines.length - 1) + '.';
     $('layoutReport').append(summary);
@@ -1253,6 +1294,7 @@
 
   function renderTools() {
     $('notary').value = state.notary.name || '';
+    $('notaryGender').value = state.notary.genero === 'f' ? 'f' : 'm';
     $('notaryCedula').value = state.notary.cedula || '';
     $('notaryCarne').value = state.notary.carne || '';
     $('place').value = state.notary.place || '';
@@ -1264,6 +1306,7 @@
   $('saveNotary').onclick = guard(() => {
     state.notary = {
       name: $('notary').value.trim(),
+      genero: $('notaryGender').value === 'f' ? 'f' : 'm',
       cedula: $('notaryCedula').value.trim(),
       carne: $('notaryCarne').value.trim(),
       place: $('place').value.trim(),
@@ -1299,7 +1342,13 @@
 
     const table = document.createElement('table');
     const thead = document.createElement('thead');
-    thead.innerHTML = '<tr><th>Concepto</th><th>Base</th><th>Monto</th><th>Nota</th></tr>';
+    const headRow = document.createElement('tr');
+    for (const h of ['Concepto', 'Base', 'Monto', 'Nota']) {
+      const th = document.createElement('th');
+      th.textContent = h;
+      headRow.append(th);
+    }
+    thead.append(headRow);
     const tbody = document.createElement('tbody');
     const add = (concept, base, amountValue, note) => {
       const tr = document.createElement('tr');
@@ -1621,20 +1670,6 @@
   });
 
   /* ------------------------------------------------------------------ *
-   * Arranque
-   * ------------------------------------------------------------------ */
-
-  function renderEverything() {
-    renderBooks();
-    renderDoc();
-    renderList();
-    renderProfile();
-    renderTools();
-    renderTemplates();
-    renderHome();
-  }
-
-  /* ------------------------------------------------------------------ *
    * Integración con la aplicación de escritorio
    * ------------------------------------------------------------------ */
 
@@ -1692,6 +1727,22 @@
       if (accion) accion();
     }));
   }
+
+  /* ------------------------------------------------------------------ *
+   * Arranque
+   * ------------------------------------------------------------------ */
+
+  function renderEverything() {
+    renderBooks();
+    renderDoc();
+    renderList();
+    renderProfile();
+    renderTools();
+    renderTemplates();
+    renderHome();
+  }
+
+  $('appVersion').textContent = 'Edición ' + PF.APP_VERSION;
 
   $('welcomeDate').textContent = new Date()
     .toLocaleDateString('es-CR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })

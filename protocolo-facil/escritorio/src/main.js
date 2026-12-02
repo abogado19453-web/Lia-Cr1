@@ -2,8 +2,7 @@
  * Protocolo Fácil — proceso principal de la aplicación de escritorio.
  *
  * Diferencia central frente a la edición web: los datos viven en archivos
- * reales del disco del usuario, no en el almacenamiento del navegador. Borrar
- * los datos de Safari o de Edge ya no puede dejar inaccesible el trabajo.
+ * reales del disco del usuario, no en el almacenamiento del navegador.
  *
  * Ubicación de los datos (carpeta de usuario de la aplicación):
  *   datos.json            conjunto de libros, escrituras, plantillas y perfil
@@ -99,6 +98,14 @@ function podarRespaldos(dir) {
  * Canales con la interfaz
  * ------------------------------------------------------------------ */
 
+/** Sólo se admiten los dos nombres de la aplicación: nada de rutas libres. */
+function nombreValido(nombre) {
+  if (nombre !== ARCHIVO_DATOS && nombre !== ARCHIVO_INSTANTANEAS) {
+    throw Error('Archivo no permitido.');
+  }
+  return nombre;
+}
+
 /* Lecturas y escrituras síncronas: el archivo es pequeño y la interfaz
    existente trabaja de forma síncrona, como lo hacía con el navegador. */
 ipcMain.on('pf:leer', (evento, nombre) => {
@@ -127,14 +134,6 @@ ipcMain.on('pf:borrar', (evento, nombre) => {
 });
 
 ipcMain.on('pf:rutaDatos', evento => { evento.returnValue = carpetaDatos(); });
-
-/** Sólo se admiten los dos nombres de la aplicación: nada de rutas libres. */
-function nombreValido(nombre) {
-  if (nombre !== ARCHIVO_DATOS && nombre !== ARCHIVO_INSTANTANEAS) {
-    throw Error('Archivo no permitido.');
-  }
-  return nombre;
-}
 
 ipcMain.handle('pf:respaldoAutomatico', (evento, contenido, etiqueta) => {
   try {
@@ -180,22 +179,7 @@ ipcMain.handle('pf:abrirCarpetaDatos', async () => {
   return { ok: true };
 });
 
-ipcMain.handle('pf:confirmar', async (evento, mensaje, detalle) => {
-  const { response } = await dialog.showMessageBox(ventana, {
-    type: 'question',
-    buttons: ['Continuar', 'Cancelar'],
-    defaultId: 1,
-    cancelId: 1,
-    message: String(mensaje),
-    detail: detalle ? String(detalle) : undefined
-  });
-  return response === 0;
-});
-
-ipcMain.handle('pf:pedirTexto', async (evento, mensaje) => {
-  // Electron no trae un cuadro de entrada: lo resuelve la propia interfaz.
-  return { ok: false, mensaje: String(mensaje) };
-});
+const mmAMicras = mm => Math.round(mm * 1000);
 
 ipcMain.handle('pf:guardarPDF', async (evento, nombreSugerido, opciones) => {
   const resultado = await dialog.showSaveDialog(ventana, {
@@ -218,8 +202,6 @@ ipcMain.handle('pf:guardarPDF', async (evento, nombreSugerido, opciones) => {
     return { ok: false, error: e.message };
   }
 });
-
-const mmAMicras = mm => Math.round(mm * 1000);
 
 ipcMain.handle('pf:version', () => app.getVersion());
 

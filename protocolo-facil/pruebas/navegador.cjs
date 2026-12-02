@@ -1,4 +1,7 @@
-/* Prueba de humo en navegador real: recorre las pantallas y ejercita el flujo. */
+/* Prueba de humo en navegador real: recorre las pantallas y ejercita el flujo.
+ *
+ *   node pruebas/navegador.cjs /ruta/absoluta/a/ProtocoloFacil-0.4.1.html
+ */
 'use strict';
 const { chromium } = require('playwright');
 const path = require('path');
@@ -116,6 +119,46 @@ const FILE = 'file://' + process.argv[2];
   check('mapa de folios con filas', (await page.locator('#folioMap .folioRow').count()) >= 2);
   check('sin choques de renglón', (await page.locator('#folioMap .folioRow.conflict').count()) === 0);
 
+  // Eliminación de libros: el último está protegido; los demás se van con
+  // todas sus escrituras y quedan recuperables desde una instantánea.
+  await page.click('[data-tab="editor"]');
+  await page.waitForTimeout(300);
+  const librosAntes = await page.locator('#book option').count();
+  await page.click('#deleteBook');
+  await page.waitForTimeout(300);
+  check('el único libro no se puede eliminar',
+    /único libro/.test(await page.locator('#notice').textContent()) &&
+    (await page.locator('#book option').count()) === librosAntes);
+
+  await page.click('#newBook');
+  await page.waitForTimeout(300);
+  await page.fill('#bookNameInput', 'Tomo de pruebas');
+  await page.fill('#bookTomoInput', '2');
+  await page.click('#bookSubmit');
+  await page.waitForTimeout(400);
+  await page.click('#newDoc');
+  await page.fill('#text', 'Escritura de prueba que debe irse con su libro.');
+  await page.click('#save');
+  await page.waitForTimeout(500);
+  const docsAntes = await page.locator('#docList .docItem').count();
+
+  await Promise.all([
+    page.waitForEvent('download').catch(() => null),
+    page.click('#deleteBook')
+  ]);
+  await page.waitForTimeout(600);
+  check('el libro se elimina con sus escrituras',
+    (await page.locator('#book option').count()) === librosAntes &&
+    docsAntes === 1 &&
+    !(await page.locator('#book').inputValue()).includes('pruebas'));
+  check('el libro eliminado queda recuperable',
+    (await (async () => {
+      await page.click('[data-tab="home"]');
+      await page.waitForTimeout(300);
+      const filas = await page.locator('#snapshotList .snapshotRow').allTextContents();
+      return filas.some(t => /eliminar el libro/i.test(t));
+    })()));
+
   // Índice
   await page.click('[data-tab="index"]');
   await page.waitForTimeout(300);
@@ -155,20 +198,33 @@ const FILE = 'file://' + process.argv[2];
   await page.waitForTimeout(300);
   check('instantáneas registradas', (await page.locator('#snapshotList .snapshotRow').count()) >= 1);
 
-  // PDF con la geometría configurada
-  // El PDF de prueba va a un temporal, no junto al archivo que se examina.
+  // PDF con la geometría configurada. Va a un temporal, no junto al archivo.
   const pdfPath = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'pf-pdf-')), 'salida.pdf');
   await page.click('[data-tab="editor"]');
   await page.locator('#docList .docItem').first().click();
   await page.waitForTimeout(300);
   await page.click('[data-tab="preview"]');
   await page.waitForTimeout(500);
-  await page.evaluate(() => {
+  // Se vuelcan las caras reales al área de impresión: un PDF en blanco pesa
+  // unos 998 bytes, así que medir sólo el tamaño no probaría nada.
+  const carasEnPDF = await page.evaluate(() => {
     const area = document.getElementById('printArea');
+    const caras = Array.from(document.querySelectorAll('#pages .page'));
+    area.replaceChildren(...caras.map(c => c.cloneNode(true)));
     area.style.display = 'block';
+    return caras.length;
   });
   await page.pdf({ path: pdfPath, width: '216mm', height: '330mm', printBackground: true });
-  check('PDF generado', fs.statSync(pdfPath).size > 1000);
+  const pesoPDF = fs.statSync(pdfPath).size;
+  check('PDF generado con el contenido de las caras', carasEnPDF >= 1 && pesoPDF > 5000);
+
+  // El área de impresión vuelve a ocultarse: sus caras miden el papel entero
+  // y desbordarían la comprobación de anchos que viene a continuación.
+  await page.evaluate(() => {
+    const area = document.getElementById('printArea');
+    area.replaceChildren();
+    area.style.display = '';
+  });
 
   // Anchos de ventana
   for (const width of [1440, 1280, 1024, 768, 390]) {

@@ -3,7 +3,7 @@
  * la cierra y la vuelve a abrir para comprobar que los datos quedaron en
  * archivos del disco.
  *
- *   xvfb-run -a node pruebas/aplicacion.cjs
+ *   node pruebas/aplicacion.cjs
  *
  * Requiere que escritorio/ tenga sus dependencias instaladas y la interfaz
  * preparada (npm install && npm run preparar).

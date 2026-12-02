@@ -1,8 +1,8 @@
 /*
  * Protocolo Fácil — núcleo de cálculo (sin DOM).
  *
- * Reconstrucción 0.3.0. Este módulo no toca el navegador: recibe datos y
- * devuelve datos, de modo que pueda ejercitarse con Node en `pruebas/`.
+ * Este módulo no toca el navegador: recibe datos y devuelve datos, de modo
+ * que pueda ejercitarse con Node en `pruebas/`.
  *
  * Contiene: geometría del papel de protocolo, distribución del texto por
  * folio y cara, conversión de cantidades/fechas/horas a letras, exportación
@@ -322,6 +322,29 @@
       (cents === 1 ? unit.centSingular : unit.centPlural);
   }
 
+  /**
+   * Dígitos a letras conservando los guiones, como se escriben las cédulas
+   * y los carnés en el protocolo: "1-0234-0567" produce
+   * "uno-cero doscientos treinta y cuatro-cero quinientos sesenta y siete".
+   * Los ceros a la izquierda se dicen uno por uno, que es el uso del foro.
+   */
+  function digitsWords(value) {
+    const texto = String(value).trim();
+    if (!texto) throw Error('Ingrese un número de documento.');
+    if (!/^[0-9]+(?:[-\s][0-9]+)*$/.test(texto)) {
+      throw Error('Use sólo dígitos separados por guiones.');
+    }
+    return texto.split(/[-\s]/).filter(Boolean).map(parte => {
+      if (parte.length > 15) throw Error('Segmento demasiado largo.');
+      const ceros = /^0*/.exec(parte)[0].length;
+      const resto = parte.slice(ceros);
+      const palabras = [];
+      for (let i = 0; i < ceros; i++) palabras.push('cero');
+      if (resto) palabras.push(numberWords(Number(resto)));
+      return palabras.join(' ');
+    }).join('-');
+  }
+
   function parseDate(value) {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value));
     if (!m) throw Error('Fecha inválida.');
@@ -384,9 +407,13 @@
 
   const FORMAT = 'protocolo-facil';
   const VERSION = 2;
+  /* Versión de la aplicación. preparar.cjs comprueba que coincida con
+     la de package.json, para que la interfaz no muestre una vieja. */
+  const APP_VERSION = '0.4.1';
 
   function emptyNotary() {
-    return { name: '', carne: '', cedula: '', place: '', office: '' };
+    // genero: 'm' usa «El suscrito … Notario Público»; 'f', «La suscrita … Notaria Pública».
+    return { name: '', carne: '', cedula: '', place: '', office: '', genero: 'm' };
   }
 
   function defaultTariff() {
@@ -452,7 +479,7 @@
       };
       return next;
     }
-    throw Error('Respaldo incompatible. Se admite JSON de Protocolo Fácil 0.1, 0.2 o 0.3.');
+    throw Error('Respaldo incompatible. Se admite JSON de Protocolo Fácil 0.1, 0.2 o posterior.');
   }
 
   function checkState(input) {
@@ -503,14 +530,15 @@
       }
     }
     if (!s.notary || typeof s.notary !== 'object') s.notary = emptyNotary();
+    if (s.notary.genero !== 'f') s.notary.genero = 'm';
     if (!s.tariff || typeof s.tariff !== 'object') s.tariff = defaultTariff();
     return s;
   }
 
   const api = {
-    defaults, STATUSES, SIDES, MONTHS, FORMAT, VERSION,
+    defaults, STATUSES, SIDES, MONTHS, FORMAT, VERSION, APP_VERSION,
     clone, normalize, validate, wrap, paginate, positions, endPosition, nextPosition,
-    numberWords, cardinalWords, ordinalWords, amountWords,
+    numberWords, cardinalWords, ordinalWords, amountWords, digitsWords,
     parseDate, dateWords, hourWords, dateTimeWords,
     csv, rtf,
     emptyNotary, defaultTariff, initialState, migrate, checkState

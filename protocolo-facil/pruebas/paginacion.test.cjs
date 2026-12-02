@@ -1,5 +1,5 @@
 /* Ensayo masivo y reproducible de la paginación.
-   Comprueba conservación del texto, capacidad por cara, ancho de cada
+   Comprueba conservación de caracteres, capacidad por cara, ancho de cada
    renglón, unicidad de posiciones y marca de última cara. */
 'use strict';
 const assert = require('assert');

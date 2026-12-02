@@ -21,6 +21,17 @@ const CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inl
   "img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; " +
   "base-uri 'none'";
 
+/* La interfaz muestra su versión desde engine.js; si se desfasa de la de
+   package.json, el usuario ve un número que no corresponde al paquete. */
+const versionPaquete = JSON.parse(fs.readFileSync(path.join(raiz, 'package.json'), 'utf8')).version;
+const motor = fs.readFileSync(path.join(origen, 'engine.js'), 'utf8');
+const declarada = /const APP_VERSION = '([^']+)'/.exec(motor);
+if (!declarada) throw Error('engine.js no declara APP_VERSION.');
+if (declarada[1] !== versionPaquete) {
+  throw Error('Las versiones no coinciden: package.json dice ' + versionPaquete +
+    ' y engine.js dice ' + declarada[1] + '. Igualalas antes de empaquetar.');
+}
+
 fs.rmSync(destino, { recursive: true, force: true });
 fs.mkdirSync(destino, { recursive: true });
 

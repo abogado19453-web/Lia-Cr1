@@ -1,19 +1,19 @@
 #!/bin/bash
-# Firma ad-hoc los paquetes de macOS y arma los ZIP de instalación.
+# Firma ad-hoc los paquetes de macOS y arma los archivos de instalación.
 #
 # En Apple Silicon macOS no ejecuta binarios que no tengan ninguna firma, de
 # modo que la firma ad-hoc no es un adorno: sin ella la aplicación ni siquiera
 # arranca. No sustituye a una firma Developer ID ni a la certificación de
 # Apple, que requieren una cuenta de desarrollador y un Mac.
 #
-# Requiere rcodesign (apple-codesign) y zip.
+# Requiere rcodesign (apple-codesign), zip y tar.
 #
-#   bash herramientas/empaquetar-mac.sh ../dist 0.4.0
+#   bash herramientas/empaquetar-mac.sh ../dist-app 0.4.1
 
 set -euo pipefail
 
 DIST="${1:-../dist-app}"
-VERSION="${2:-0.4.0}"
+VERSION="${2:-0.4.1}"
 AQUI="$(cd "$(dirname "$0")/.." && pwd)"
 APP="Protocolo Facil.app"
 
@@ -41,7 +41,7 @@ firmar_y_empaquetar() {
         return 1
     fi
 
-    echo "==> Armando el instalador de $arquitectura"
+    echo "==> Armando los paquetes de $arquitectura"
     local etapa="$DIST/stage-mac-$arquitectura"
     rm -rf "$etapa"
     mkdir -p "$etapa"
@@ -50,16 +50,20 @@ firmar_y_empaquetar() {
     chmod +x "$etapa/Instalar en Mac.command"
     cp "$AQUI/mac/LEEME-PRIMERO.txt" "$etapa/" 2>/dev/null || true
 
-    local destino="ProtocoloFacil-$VERSION-mac-$arquitectura-instalador.zip"
-    rm -f "$DIST/$destino"
-    # -y conserva los enlaces simbólicos de los frameworks de Electron.
-    ( cd "$etapa" && zip -q -r -y "../$destino" . )
+    local zipName="ProtocoloFacil-$VERSION-mac-$arquitectura-instalador.zip"
+    local tarName="ProtocoloFacil-$VERSION-mac-$arquitectura.tar.gz"
+    rm -f "$DIST/$zipName" "$DIST/$tarName"
+    # -y conserva los enlaces simbólicos de los marcos de Electron.
+    ( cd "$etapa" && zip -q -r -y "../$zipName" . )
+    # El .tar.gz es la vía alterna cuando la Utilidad de Archivo falla.
+    tar -czf "$DIST/$tarName" -C "$etapa" .
     rm -rf "$etapa"
-    echo "   $DIST/$destino"
+    echo "   $DIST/$zipName"
+    echo "   $DIST/$tarName"
 }
 
 firmar_y_empaquetar "mac-arm64" "arm64"
 firmar_y_empaquetar "mac" "x64"
 
 echo
-echo "Instaladores de macOS listos."
+echo "Paquetes de macOS listos."

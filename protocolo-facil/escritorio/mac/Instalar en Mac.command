@@ -22,7 +22,7 @@ echo
 
 if [ ! -d "$ORIGEN/$APP" ]; then
     echo "  No se encontró «$APP» junto a este instalador."
-    echo "  Descomprimí el ZIP completo antes de ejecutarlo y volvé a intentarlo."
+    echo "  Descomprimí el archivo completo antes de ejecutarlo."
     echo
     read -r -p "  Presioná Intro para cerrar. " _
     exit 1
