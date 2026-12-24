@@ -2,3 +2,9 @@
 escritorio/node_modules/
 escritorio/interfaz/
 dist-app/
+
+# Plantillas importadas de fuentes licenciadas (Tirant y similares).
+# Son contenido de un servicio de pago: no deben quedar versionadas ni
+# publicadas. Viven en la máquina del notario y el programa las importa
+# en tiempo de ejecución.
+plantillas-*.json

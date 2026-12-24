@@ -105,6 +105,41 @@ Aun así, **el respaldo que importa es el que está fuera de la máquina.** Arch
 
 ---
 
+## Importar un machotero propio
+
+**Plantillas → Importar plantillas** lee un archivo `.json` con esta forma y
+agrega lo que no esté ya, comparando por nombre:
+
+```json
+[
+  { "name": "Poderes — Poder especial judicial", "text": "Número…" },
+  { "name": "Bienes Inmuebles — Compraventa", "text": "Ante mí…" }
+]
+```
+
+Antes de agregar nada se guarda una instantánea, de modo que la importación
+se puede deshacer desde **Restaurar**.
+
+Para convertir una carpeta de formularios en HTML —por ejemplo la de Tirant—
+a ese formato:
+
+```sh
+python3 -I herramientas/importar-tirant.py ~/Dropbox/tirant-formularios plantillas-tirant.json
+```
+
+Recorre el árbol completo, descarta el marcado, descodifica las entidades,
+normaliza los espacios duros, omite los índices de menos de doscientos
+caracteres y los duplicados exactos, y antepone a cada nombre su carpeta
+temática para que queden agrupados en el desplegable. Solo usa la biblioteca
+estándar de Python 3.
+
+> **Los machoteros licenciados no se versionan.** Los formularios de Tirant y
+> de servicios equivalentes son contenido de pago: quedan en la máquina del
+> notario y el programa los importa en tiempo de ejecución. El `.gitignore`
+> excluye `plantillas-*.json` para que no se suban por descuido.
+
+---
+
 ## Código y construcción
 
 ```
