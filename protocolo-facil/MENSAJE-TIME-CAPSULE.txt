@@ -1,0 +1,24 @@
+Sí, haga la puesta al día ahora.
+
+Incluya en el respaldo al AirPort Time Capsule estas dos carpetas:
+
+1. /proyectos con AI/ProtocoloFacil-0.4.1/  (dentro de Dropbox)
+   Son 28 archivos: 26 de código fuente y 2 guías. Verificados byte por byte.
+
+2. ~/Library/Application Support/Protocolo Facil/
+   Aquí están mis escrituras y libros de protocolo. No está en Dropbox.
+
+ANTES DE COPIAR, paso obligatorio:
+En Finder, clic derecho sobre la carpeta ProtocoloFacil-0.4.1 y elegir
+"Disponible sin conexión". Time Machine no copia los archivos marcador
+en línea de Dropbox: sin este paso el respaldo sale vacío y no avisa.
+
+Revise también Ajustes del Sistema > General > Time Machine > Opciones,
+y quite de la lista de exclusiones cualquiera de esas dos rutas.
+
+Al terminar, verifique navegando dentro del respaldo que los archivos
+no pesen cero bytes, y confírmeme cuántos archivos quedaron copiados
+en cada una de las dos carpetas.
+
+Nota: este proyecto no tiene respaldo en GitHub (la cuenta no autentica),
+así que Dropbox y el Time Capsule son las dos únicas copias del código.

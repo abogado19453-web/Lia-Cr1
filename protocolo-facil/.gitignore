@@ -1,0 +1,4 @@
+# Dependencias y salidas de construcción
+escritorio/node_modules/
+escritorio/interfaz/
+dist-app/
