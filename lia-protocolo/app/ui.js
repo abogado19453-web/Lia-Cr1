@@ -81,7 +81,7 @@
   /** Puente con la aplicación de escritorio; null en el navegador. */
   const nativo = (typeof pfNativo !== 'undefined') ? pfNativo : null;
 
-  const FILTRO_JSON = [{ name: 'Respaldo de Protocolo Fácil', extensions: ['json'] }];
+  const FILTRO_JSON = [{ name: 'Respaldo de LIA Protocolo', extensions: ['json'] }];
 
   function extensionDe(name) {
     const m = /\.([a-z0-9]+)$/i.exec(name);

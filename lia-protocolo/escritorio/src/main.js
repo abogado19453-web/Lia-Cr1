@@ -217,7 +217,7 @@ function crearVentana() {
     minHeight: 600,
     show: false,
     backgroundColor: '#f4f1ea',
-    title: 'Protocolo Fácil',
+    title: 'LIA Protocolo',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -257,7 +257,7 @@ function construirMenu() {
     plantilla.push({
       label: app.name,
       submenu: [
-        { role: 'about', label: 'Acerca de Protocolo Fácil' },
+        { role: 'about', label: 'Acerca de LIA Protocolo' },
         { type: 'separator' },
         { role: 'hide', label: 'Ocultar' },
         { role: 'hideOthers', label: 'Ocultar otras' },
@@ -333,7 +333,7 @@ function construirMenu() {
         label: 'Acerca de',
         click: () => dialog.showMessageBox(ventana, {
           type: 'info',
-          message: 'Protocolo Fácil ' + app.getVersion(),
+          message: 'LIA Protocolo ' + app.getVersion(),
           detail: 'Reconstrucción independiente para uso notarial en Costa Rica.\n\n' +
             'Los datos se guardan en:\n' + carpetaDatos() + '\n\n' +
             'Las fórmulas son estructuras de trabajo parametrizables y las tarifas ' +
