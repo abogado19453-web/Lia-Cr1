@@ -81,7 +81,7 @@
   /** Puente con la aplicación de escritorio; null en el navegador. */
   const nativo = (typeof pfNativo !== 'undefined') ? pfNativo : null;
 
-  const FILTRO_JSON = [{ name: 'Respaldo de Protocolo Fácil', extensions: ['json'] }];
+  const FILTRO_JSON = [{ name: 'Respaldo de LIA Protocolo', extensions: ['json'] }];
 
   function extensionDe(name) {
     const m = /\.([a-z0-9]+)$/i.exec(name);
@@ -1270,6 +1270,62 @@
     message(added ? added + ' modelos agregados. Son estructuras de trabajo: revisá y completá cada marcador.'
       : 'Los modelos de ejemplo ya estaban cargados.');
   });
+
+  const LIMITE_PLANTILLAS = 1000;
+
+  $('importTemplates').onclick = () => { $('importTemplatesFile').click(); };
+
+  /** guard() no alcanza acá: es síncrono y no vería el rechazo de una promesa. */
+  $('importTemplatesFile').onchange = async (ev) => {
+    try { await importarPlantillas(ev); }
+    catch (e) { message(e.message || String(e), true); }
+  };
+
+  async function importarPlantillas(ev) {
+    const archivo = ev.target.files && ev.target.files[0];
+    ev.target.value = '';
+    if (!archivo) return;
+    let crudo;
+    try {
+      crudo = await archivo.text();
+    } catch (e) {
+      throw Error('No se pudo leer el archivo.');
+    }
+    let lista;
+    try {
+      lista = JSON.parse(crudo);
+    } catch (e) {
+      throw Error('El archivo no es un JSON válido.');
+    }
+    if (!Array.isArray(lista)) throw Error('El archivo debe contener una lista de plantillas.');
+    const nombres = new Set(state.templates.map(t => t.name));
+    const nuevas = [];
+    let repetidas = 0, invalidas = 0;
+    for (const item of lista) {
+      if (!item || typeof item.name !== 'string' || typeof item.text !== 'string'
+          || !item.name.trim() || !item.text.trim()) { invalidas++; continue; }
+      const name = item.name.trim().slice(0, 200);
+      if (nombres.has(name)) { repetidas++; continue; }
+      nombres.add(name);
+      nuevas.push({ id: uid(), name, text: PF.normalize(item.text) });
+    }
+    if (!nuevas.length) {
+      throw Error('No había plantillas nuevas que agregar.'
+        + (repetidas ? ' Repetidas: ' + repetidas + '.' : '')
+        + (invalidas ? ' Con formato inválido: ' + invalidas + '.' : ''));
+    }
+    if (state.templates.length + nuevas.length > LIMITE_PLANTILLAS) {
+      throw Error('El programa admite hasta ' + LIMITE_PLANTILLAS + ' plantillas. '
+        + 'Hay ' + state.templates.length + ' y se intentan agregar ' + nuevas.length + '.');
+    }
+    guardChange('Antes de importar plantillas');
+    for (const t of nuevas) state.templates.push(t);
+    persist();
+    renderTemplates();
+    message((nuevas.length === 1 ? '1 plantilla importada.' : nuevas.length + ' plantillas importadas.')
+      + (repetidas ? ' Se omitieron ' + repetidas + ' por tener el mismo nombre.' : '')
+      + (invalidas ? ' Se descartaron ' + invalidas + ' por formato inválido.' : ''));
+  }
 
   $('useTemplate').onclick = guard(() => {
     flush();
